@@ -23,29 +23,34 @@ interface CustomTimeProblems {
   stopWorkBlocked: boolean
   startSubtaskBlocked: boolean
   stopSubtaskBlocked: boolean
+  inFuture: boolean
   hint: string | null
 }
 
 /**
  * Only a hand-picked time can be wrong; stopping at now within the start minute is a valid zero-length period.
- * Work may stop in the future (a Planned-Stop), a subtask may not: its hours would exceed the time worked.
+ * Work may stop in the future (a Planned-Stop). A subtask stopped in the future ends the WorkPeriod there too,
+ * otherwise its hours would exceed the time worked.
  */
 function customTimeProblems(active: ActiveTracking, customTime: string | null, now: string): CustomTimeProblems {
   if (customTime === null) {
-    return { stopWorkBlocked: false, startSubtaskBlocked: false, stopSubtaskBlocked: false, hint: null }
+    return {
+      stopWorkBlocked: false,
+      startSubtaskBlocked: false,
+      stopSubtaskBlocked: false,
+      inFuture: false,
+      hint: null,
+    }
   }
   const stopTooEarly = !endsAfterStart(active.since, customTime)
   const inFuture = parseMinutes(customTime) > parseMinutes(now)
   const startTooEarly = parseMinutes(customTime) < parseMinutes(active.period.start)
-  const hint = stopTooEarly
-    ? `Pick a time after ${active.since}`
-    : inFuture && active.subtask
-      ? "A subtask can't stop in the future"
-      : null
+  const hint = stopTooEarly ? `Pick a time after ${active.since}` : null
   return {
     stopWorkBlocked: stopTooEarly,
     startSubtaskBlocked: startTooEarly || inFuture,
-    stopSubtaskBlocked: stopTooEarly || inFuture,
+    stopSubtaskBlocked: stopTooEarly,
+    inFuture,
     hint,
   }
 }
@@ -80,7 +85,8 @@ export function ActiveTrackingRow({
 
   const stopSubtask = () => {
     if (problems.stopSubtaskBlocked) return
-    onStopSubtask(customTime ?? now)
+    if (problems.inFuture) onStop(customTime ?? now)
+    else onStopSubtask(customTime ?? now)
     setCustomTime(null)
   }
 
@@ -115,14 +121,20 @@ export function ActiveTrackingRow({
             disabled={problems.stopSubtaskBlocked}
             className="inline-flex h-7 items-center justify-center disabled:opacity-40 rounded-lg border border-amber-300 px-3 text-sm font-semibold text-amber-700 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-900/40"
           >
-            ■ Stop subtask → back to{' '}
-            {
-              categoryDisplay(
-                active.period.category,
-                categoryDescriptions ?? {},
-                preferCategoryDescriptionAsPrimary ?? false,
-              ).primary
-            }
+            {problems.inFuture ? (
+              `■ Stop subtask + work at ${customTime}`
+            ) : (
+              <>
+                ■ Stop subtask → back to{' '}
+                {
+                  categoryDisplay(
+                    active.period.category,
+                    categoryDescriptions ?? {},
+                    preferCategoryDescriptionAsPrimary ?? false,
+                  ).primary
+                }
+              </>
+            )}
           </button>
         ) : (
           <>

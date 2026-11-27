@@ -380,19 +380,22 @@ describe('DayTimeline', () => {
     expect((await getWindows(repo))[0]?.end).toBeNull()
   })
 
-  it('refuses to stop a subtask at a time still in the future', async () => {
+  it('stops the subtask and the work period at a time still in the future (Planned-Stop)', async () => {
     // Given work since 09:00 with a live Review subtask since 10:00, at 18:30
     const { repo } = setup([
       period('a', '09:00', null, 'Work', [{ id: 's1', category: 'Review', hours: 0, startedAt: '10:00' }]),
     ])
 
-    // When the user picks a later stop time for the subtask
+    // When the user picks a later stop time and stops the subtask
     fireEvent.change(await screen.findByLabelText('Time'), { target: { value: '20:00' } })
+    await userEvent.click(screen.getByRole('button', { name: /stop subtask \+ work at 20:00/i }))
 
-    // Then stopping the subtask is refused: its hours would exceed the time worked
-    expect(screen.getByRole('alert')).toHaveTextContent(/future/i)
-    expect(screen.getByRole('button', { name: /stop subtask/i })).toBeDisabled()
-    expect((await getWindows(repo))[0]?.subtasks[0]?.stoppedAt).toBeUndefined()
+    // Then both stop there: the subtask and its WorkPeriod become a Planned-Stop
+    await vi.waitFor(async () => {
+      const w = (await getWindows(repo))[0]
+      expect(w?.end).toBe('20:00')
+      expect(w?.subtasks[0]).toMatchObject({ stoppedAt: '20:00', hours: 10 })
+    })
   })
 
   it('closes a live subtask at the new end when the period end is set by editing', async () => {
