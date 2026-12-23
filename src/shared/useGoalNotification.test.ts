@@ -63,6 +63,7 @@ describe('dispatchGoalNotification', () => {
         delete: () => Promise.resolve(),
       },
       notify: { goalReached, sprintExportDue: vi.fn() },
+      away: { getPending: () => Promise.resolve(null), resolve: () => Promise.resolve(), onReturned: () => () => {} },
       log: { write: () => {}, read: () => Promise.resolve([]) },
       window: { onShow: () => () => {}, show: () => {} },
     }

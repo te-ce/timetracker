@@ -7,6 +7,7 @@ import { useFaviconIndicator } from './shared/useFaviconIndicator'
 import { useGoalNotification } from './shared/useGoalNotification'
 import { useSprintExportReminder } from './features/sprint/useSprintExportReminder'
 import { SprintEndReminderDialog } from './features/sprint/SprintEndReminderDialog'
+import { AwayDialog } from './features/day/AwayDialog'
 import { SprintExportBadge } from './features/sprint/SprintExportBadge'
 import { usePrefetchCurrentMonth } from './shared/usePrefetchCurrentMonth'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -249,6 +250,7 @@ function App() {
         </div>
       </nav>
       <SprintEndReminderDialog />
+      <AwayDialog />
       {legendOpen && <KeyboardShortcutLegend onClose={() => setLegendOpen(false)} />}
 
       <main className="flex-1 overflow-y-auto p-6">

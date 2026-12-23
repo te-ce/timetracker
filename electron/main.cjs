@@ -20,6 +20,7 @@ const {
   resolveConfigPath,
 } = require('./json-files.cjs')
 const { createLogFile } = require('./log-file.cjs')
+const { createAwayTracker } = require('./away-tracker.cjs')
 
 const logFile = createLogFile(path.join(app.getPath('userData'), 'logs'))
 
@@ -511,16 +512,40 @@ function sendTrayTick() {
   sendToRenderer('tray:tick')
 }
 
+const away = createAwayTracker({
+  file: path.join(app.getPath('userData'), 'away.json'),
+  isTracking: () => trayState.isTracking,
+  idleSeconds: () => powerMonitor.getSystemIdleTime(),
+  onReturn: () => sendToRenderer('away:returned'),
+  log,
+})
+
+handle('away:get', () => away.getPending())
+handle('away:resolve', (leftAt) => away.resolve(leftAt))
+
 app.whenReady().then(() => {
-  powerMonitor.on('suspend', () => log('info', 'power:suspend'))
-  powerMonitor.on('lock-screen', () => log('info', 'power:lock'))
+  away.start(powerMonitor.getSystemIdleState(1) === 'locked')
+  powerMonitor.on('suspend', () => {
+    log('info', 'power:suspend')
+    away.suspend()
+  })
+  powerMonitor.on('lock-screen', () => {
+    log('info', 'power:lock')
+    away.lock()
+  })
+  powerMonitor.on('shutdown', () => {
+    log('info', 'power:shutdown')
+    away.shutdown()
+  })
   powerMonitor.on('resume', () => {
     log('info', 'power:resume')
     sendTrayTick()
+    away.resume()
   })
   powerMonitor.on('unlock-screen', () => {
     log('info', 'power:unlock')
     sendTrayTick()
+    away.unlock()
   })
 })
 

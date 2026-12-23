@@ -37,6 +37,7 @@ function mockElectronWindowApi(): { onShow: (() => void) | undefined } {
       delete: () => Promise.resolve(),
     },
     notify: { goalReached: noop, sprintExportDue: noop },
+    away: { getPending: () => Promise.resolve(null), resolve: () => Promise.resolve(), onReturned: () => () => {} },
     log: { write: () => {}, read: () => Promise.resolve([]) },
     window: {
       onShow: (cb: () => void) => {

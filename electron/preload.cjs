@@ -44,6 +44,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     goalReached: () => ipcRenderer.send('notify:goalReached'),
     sprintExportDue: (body) => ipcRenderer.send('notify:sprintExportDue', body),
   },
+  away: {
+    getPending: () => ipcRenderer.invoke('away:get'),
+    resolve: (leftAt) => ipcRenderer.invoke('away:resolve', leftAt),
+    onReturned: (cb) => subscribe('away:returned', cb),
+  },
   log: {
     write: (entry) => ipcRenderer.send('log:write', entry),
     read: () => ipcRenderer.invoke('log:read'),

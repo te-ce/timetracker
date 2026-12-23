@@ -16,9 +16,12 @@ export function parseMinutes(time: string): number {
   return h * 60 + m
 }
 
-export function nowHHMM(): string {
-  const d = new Date()
+export function toHHMM(d: Date): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+export function nowHHMM(): string {
+  return toHHMM(new Date())
 }
 
 /**

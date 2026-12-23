@@ -46,6 +46,12 @@ interface Window {
       goalReached: () => void
       sprintExportDue: (body: string) => void
     }
+    /** Absences from the computer while tracking; times are epoch milliseconds. */
+    away: {
+      getPending: () => Promise<{ leftAt: number; returnedAt: number } | null>
+      resolve: (leftAt: number) => Promise<void>
+      onReturned: (cb: () => void) => () => void
+    }
     log: {
       write: (entry: import('../shared/log').LogEntry) => void
       read: () => Promise<import('../shared/log').LogEntry[]>

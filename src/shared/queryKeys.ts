@@ -76,4 +76,6 @@ export const QUERY_KEYS = {
   trashBackups: ['trashBackups'] as const,
 
   autoLaunch: ['autoLaunch'] as const,
+
+  pendingAbsence: ['pendingAbsence'] as const,
 }

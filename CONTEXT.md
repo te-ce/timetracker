@@ -58,6 +58,12 @@ Measured from the latest `end` seen so far to the next `start`, so back-to-back 
 Derived by `findBreaks()` in `src/features/day/dayBreaks.ts`. Never persisted; always derived.
 **AtDesk** = WorkedHours + Σ Break hours.
 
+## Absence
+
+A stretch in which the user was away from the computer (screen locked, asleep or shut down) for at least 15 minutes while tracking. Desktop app only.  
+It starts at the last input before the lock and ends at the unlock. If a WorkPeriod from before it is still open, the app asks whether the user stopped working, took a **Break**, or kept working; it never changes a WorkPeriod on its own.  
+Recorded by `electron/away-tracker.cjs`, answered in `src/features/day/AwayDialog.tsx`.
+
 ## ActiveTracking
 
 What is being tracked at this moment — at most one thing per day: the Open (or Planned-Stop) WorkPeriod's own category, or the live subtask inside it.

@@ -60,6 +60,7 @@ beforeEach(() => {
     storage: storageStub,
     localFolder: makeLocalFolderStub(),
     notify: { goalReached: () => {}, sprintExportDue: () => {} },
+    away: { getPending: () => Promise.resolve(null), resolve: () => Promise.resolve(), onReturned: () => () => {} },
     log: { write: () => {}, read: () => Promise.resolve([]) },
     window: { onShow: () => () => {}, show: () => {} },
   }
